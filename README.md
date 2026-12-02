@@ -39,19 +39,16 @@ A aplicação é estática e não precisa de build. Os arquivos importados são 
 
 ## Acesso compartilhado (Supabase)
 
-O esquema e as políticas de acesso estão em `supabase/setup.sql`. Para ativar o compartilhamento:
+O esquema protegido está em `supabase/setup.sql` e o serviço de login por usuário em `supabase/functions/username-auth`. A página pede usuário e senha. A função associa o nome de usuário ao e-mail guardado na tabela privada do Supabase; o e-mail não fica no HTML público. O link de redefinição é enviado para esse e-mail.
 
-1. No Supabase, abra **SQL Editor**, cole e execute o conteúdo de `supabase/setup.sql`.
-2. Em **Authentication → Users**, convide ou crie cada usuário autorizado.
-3. No SQL Editor, inclua cada e-mail autorizado em `public.rota_clara_members`, por exemplo:
+Para ativar o acesso:
 
-   ```sql
-   insert into public.rota_clara_members (email)
-   values ('pessoa@exemplo.com')
-   on conflict (email) do nothing;
-   ```
+1. No Supabase, abra **SQL Editor**, cole e execute `supabase/setup.sql`.
+2. Em **Authentication → Users**, convide o e-mail autorizado. A pessoa confirma o endereço e define a senha pelo link recebido.
+3. No SQL Editor, associe o e-mail ao usuário, por exemplo: `insert into public.rota_clara_members (email, username) values ('email-da-conta@exemplo.com', 'admin') on conflict (email) do update set username = excluded.username;`. Troque o endereço de exemplo pelo e-mail convidado.
+4. Publique a função com a Supabase CLI: `supabase login` e `supabase functions deploy username-auth --project-ref rywvogmqrxpfggqyjfha`.
+5. Em **Authentication → URL Configuration**, permita `https://mrwohnrath.github.io/Sistema-de-Rotas/` como URL de redirecionamento para a redefinição de senha.
+6. Acesse o site e entre com o usuário e a senha definidos no convite.
 
-4. Acesse o app e entre com a conta criada. Os dados confirmados e as alterações são sincronizados. Se o banco estiver vazio, importe a planilha para iniciar os cadastros compartilhados.
-
-O app usa somente a chave publishable no navegador. As tabelas têm RLS e só os e-mails incluídos na lista de membros podem ler ou alterar os dados. Nunca coloque uma chave `service_role` no site ou no repositório. Se duas pessoas alterarem o mesmo estado ao mesmo tempo, a segunda gravação é bloqueada para evitar sobrescrever silenciosamente a primeira; recarregue a página para obter a versão mais recente.
+O app usa somente a chave publishable no navegador. As tabelas têm RLS e apenas os membros cadastrados podem ler ou alterar dados. A função usa a chave de serviço injetada no ambiente protegido do Supabase; ela nunca deve ser colocada no site ou no repositório. Se duas pessoas alterarem o mesmo estado ao mesmo tempo, a segunda gravação é bloqueada para evitar sobrescrever silenciosamente a primeira; recarregue a página para obter a versão mais recente.
 
