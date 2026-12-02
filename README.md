@@ -4,7 +4,7 @@ Aplicação estática para planejar rotas de técnicos de campo. Os exemplos sã
 
 ## Como abrir
 
-Abra `index.html` em um navegador moderno. Não há backend nem instalação. O planejamento e os cadastros ficam no `localStorage` do navegador.
+Abra `index.html` em um navegador moderno. A versão publicada autentica os usuários e compartilha escolas, técnicos e parâmetros pelo Supabase. Uma cópia local de segurança também fica no navegador. O cálculo das rotas continua no dispositivo de cada usuário.
 
 Para publicar gratuitamente, envie os arquivos desta pasta para um repositório GitHub e habilite GitHub Pages, ou publique a pasta em Netlify/Vercel como site estático.
 
@@ -35,5 +35,23 @@ O arquivo Excel exportado inclui `Resumo_Equipe`, `Rotas_Detalhadas` e `Alertas`
 3. Em **Build and deployment**, escolha **Deploy from a branch**, branch main e pasta /(root).
 4. Salve. O GitHub mostrará o endereço publicado nessa mesma tela.
 
-A aplicação é estática e não precisa de build. Cadastros e arquivos importados ficam no armazenamento local do navegador e não são enviados ao repositório. O projeto inclui dados fictícios de demonstração; a planilha real não deve ser adicionada ao repositório.
+A aplicação é estática e não precisa de build. Os arquivos importados são lidos no navegador; os registros resultantes são sincronizados com o banco Supabase depois da confirmação. O projeto inclui dados fictícios de demonstração; a planilha real não deve ser adicionada ao repositório.
+
+## Acesso compartilhado (Supabase)
+
+O esquema e as políticas de acesso estão em `supabase/setup.sql`. Para ativar o compartilhamento:
+
+1. No Supabase, abra **SQL Editor**, cole e execute o conteúdo de `supabase/setup.sql`.
+2. Em **Authentication → Users**, convide ou crie cada usuário autorizado.
+3. No SQL Editor, inclua cada e-mail autorizado em `public.rota_clara_members`, por exemplo:
+
+   ```sql
+   insert into public.rota_clara_members (email)
+   values ('pessoa@exemplo.com')
+   on conflict (email) do nothing;
+   ```
+
+4. Acesse o app e entre com a conta criada. Os dados confirmados e as alterações são sincronizados. Se o banco estiver vazio, importe a planilha para iniciar os cadastros compartilhados.
+
+O app usa somente a chave publishable no navegador. As tabelas têm RLS e só os e-mails incluídos na lista de membros podem ler ou alterar os dados. Nunca coloque uma chave `service_role` no site ou no repositório. Se duas pessoas alterarem o mesmo estado ao mesmo tempo, a segunda gravação é bloqueada para evitar sobrescrever silenciosamente a primeira; recarregue a página para obter a versão mais recente.
 
