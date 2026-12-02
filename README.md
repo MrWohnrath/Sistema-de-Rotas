@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 # Rota Clara
 
 Aplicação estática para planejar rotas de técnicos de campo. Os exemplos são fictícios e são carregados automaticamente no primeiro acesso.
