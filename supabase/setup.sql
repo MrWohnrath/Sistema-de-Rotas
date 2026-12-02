@@ -3,8 +3,13 @@
 
 create table if not exists public.rota_clara_members (
   email text primary key check (email = lower(email)),
+  username text unique,
   created_at timestamptz not null default now()
 );
+
+alter table public.rota_clara_members add column if not exists username text;
+create unique index if not exists rota_clara_members_username_key
+  on public.rota_clara_members (lower(username)) where username is not null;
 
 create table if not exists public.rota_clara_state (
   id smallint primary key check (id = 1),
@@ -53,9 +58,9 @@ create policy "Rota Clara members can update shared state"
   using (public.rota_clara_is_member())
   with check (public.rota_clara_is_member());
 
--- Adicione aqui o e-mail de cada pessoa autorizada. A pessoa também precisa
--- existir em Authentication > Users (convide-a pelo painel do Supabase).
--- insert into public.rota_clara_members (email)
--- values ('usuario@exemplo.com')
--- on conflict (email) do nothing;
+-- Convide/crie a conta em Authentication > Users e mapeie o usuário de acesso.
+-- O e-mail fica somente nesta tabela protegida; não o coloque no HTML público.
+-- insert into public.rota_clara_members (email, username)
+-- values ('email-da-conta@exemplo.com', 'admin')
+-- on conflict (email) do update set username = excluded.username;
 
