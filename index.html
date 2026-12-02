@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -99,7 +98,11 @@ function whatsapp(){if(!state.planned)return toast('Balanceie as visitas antes d
   const client=window.supabase.createClient(CLOUD_URL,CLOUD_KEY);
   const gate=$('cloudGate'),gateMessage=$('cloudGateMessage'),signedIn=$('cloudSignedIn'),signIn=$('cloudSignIn'),recovery=$('cloudPasswordRecovery'),appRoot=document.querySelector('.shell'),syncText=$('cloudSyncText');
   let cloudReady=false,cloudVersion=0,saveTimer=null,saving=false;
-  const inviteFlow=/type=invite/i.test(location.hash+location.search);
+  // Os convites podem retornar como type=invite (implicit) ou ?code= (PKCE).
+  // Ambos exigem definir a senha antes de entrar no espaço compartilhado.
+  const callbackHash=new URLSearchParams(location.hash.replace(/^#/,''));
+  const callbackSearch=new URLSearchParams(location.search);
+  const passwordSetupFlow=/type=(invite|recovery)/i.test(location.hash+location.search)||callbackSearch.has('code')||callbackHash.has('access_token');
   const localSave=save;
   const blankPayload=()=>({jobs:[],techs:[],weights:{km:3,eq:5,prio:3,hist:2},detour:1.3,returnHome:true,historyIds:[]});
   const payloadFromState=()=>({jobs:state.jobs,techs:state.techs,weights:state.weights,detour:state.detour,returnHome:state.returnHome,historyIds:state.historyIds||[]});
@@ -116,8 +119,8 @@ function whatsapp(){if(!state.planned)return toast('Balanceie as visitas antes d
   $('cloudRecoveryForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('cloudNewPassword').value;if(p.length<8){$('cloudRecoveryMessage').textContent='Use pelo menos 8 caracteres.';return}const {error}=await client.auth.updateUser({password:p});if(error){$('cloudRecoveryMessage').textContent='Não foi possível atualizar a senha. Abra novamente o link de redefinição.';return}$('cloudRecoveryMessage').textContent='Senha atualizada. Você já pode entrar com ela.';await client.auth.signOut();setGate('Senha atualizada. Entre com seu usuário e a nova senha.')});
   $('cloudSignOut').onclick=signOut;$('cloudGateSignOut').onclick=signOut;
   function showRecovery(){cloudReady=false;gate.style.display='grid';appRoot.style.display='none';signIn.classList.add('hidden');signedIn.classList.add('hidden');recovery.classList.remove('hidden')}
-  client.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'||(inviteFlow&&event==='SIGNED_IN'))showRecovery();if(event==='SIGNED_OUT'){cloudReady=false;setGate('Entre com sua conta autorizada.');setSync('Desconectado')}});
-  client.auth.getSession().then(({data,error})=>{if(error){setGate('Não foi possível verificar sua sessão.');return}if(data.session){if(inviteFlow)showRecovery();else openWorkspace(data.session.user)}else setGate('Entre com sua conta autorizada.')});
+  client.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'||(passwordSetupFlow&&event==='SIGNED_IN'))showRecovery();if(event==='SIGNED_OUT'){cloudReady=false;setGate('Entre com sua conta autorizada.');setSync('Desconectado')}});
+  client.auth.getSession().then(({data,error})=>{if(error){setGate('Não foi possível verificar sua sessão.');return}if(data.session){if(passwordSetupFlow)showRecovery();else openWorkspace(data.session.user)}else setGate('Entre com sua conta autorizada.')});
 })();
 </script></body></html>
 
