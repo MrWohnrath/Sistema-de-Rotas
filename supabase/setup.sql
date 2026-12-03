@@ -64,3 +64,36 @@ create policy "Rota Clara members can update shared state"
 -- values ('email-da-conta@exemplo.com', 'admin')
 -- on conflict (email) do update set username = excluded.username;
 
+
+-- Rotas geradas e ajustes manuais compartilhados entre os membros.
+create table if not exists public.rota_clara_routes (
+  id text primary key,
+  name text not null,
+  payload jsonb not null,
+  is_draft boolean not null default true,
+  version bigint not null default 1,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.rota_clara_routes enable row level security;
+revoke all on table public.rota_clara_routes from anon;
+revoke all on table public.rota_clara_routes from authenticated;
+grant select, insert, update on table public.rota_clara_routes to authenticated;
+
+drop policy if exists "Rota Clara members can read routes" on public.rota_clara_routes;
+create policy "Rota Clara members can read routes" on public.rota_clara_routes
+  for select to authenticated using (public.rota_clara_is_member());
+drop policy if exists "Rota Clara members can create routes" on public.rota_clara_routes;
+create policy "Rota Clara members can create routes" on public.rota_clara_routes
+  for insert to authenticated with check (public.rota_clara_is_member());
+drop policy if exists "Rota Clara members can update routes" on public.rota_clara_routes;
+create policy "Rota Clara members can update routes" on public.rota_clara_routes
+  for update to authenticated using (public.rota_clara_is_member()) with check (public.rota_clara_is_member());
+
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='rota_clara_routes') then
+    alter publication supabase_realtime add table public.rota_clara_routes;
+  end if;
+end $$;
