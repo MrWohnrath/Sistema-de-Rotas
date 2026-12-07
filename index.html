@@ -16,6 +16,7 @@
 </style><style>
 .columns{grid-template-columns:minmax(300px,350px) minmax(0,1fr)}
 .left-col,.right-col{min-width:0}
+.panel{min-width:0}
 #schoolAdmin{margin-top:18px}
 #schoolTableWrap{width:100%;overflow-x:auto;overflow-y:auto}
 .school-admin-table{width:100%;min-width:1240px}
@@ -23,7 +24,7 @@
 .btn.danger{border-color:#f0d5cd;background:#fff8f5;color:#a64f38}
 .btn.danger:hover{border-color:#dca18f;background:#fbe9e3}
 @media(max-width:1100px){.columns{grid-template-columns:1fr}.left-col{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.left-col .panel:first-child{grid-row:span 2}}
-@media(max-width:640px){.left-col{grid-template-columns:1fr}.left-col .panel:first-child{grid-row:auto}}
+@media(max-width:640px){.shell{width:100%;overflow-x:hidden}.topbar{flex-wrap:wrap;gap:10px}.topbar .cloud-badge{order:3;width:100%;justify-content:space-between}.topbar .top-actions{margin-left:auto}.left-col,.right-col{grid-template-columns:1fr;min-width:0}.left-col .panel:first-child{grid-row:auto}.left-col>.panel,.right-col>.panel{width:100%;min-width:0}.team-row{grid-template-columns:22px minmax(44px,1fr) 40px 58px 22px;gap:5px;padding:6px}.primary-row{flex-wrap:wrap}.primary-row .btn{min-width:0}}
 </style></head>
 <body><section id="cloudGate" class="cloud-auth-wrap"><div class="cloud-auth"><div class="brand"><div class="mark">↗</div><div>Rota Clara<small>Espaço compartilhado</small></div></div><div id="cloudSignedIn" class="hidden"><h1>Conta conectada</h1><p id="cloudGateUser"></p><p id="cloudGateMessage" class="cloud-gate-message" role="status"></p><button type="button" class="btn" id="cloudGateSignOut">Sair</button></div><div id="cloudSignIn"><h1>Acesse o espaço da equipe</h1><p>Entre com seu usuário e senha autorizados pelo administrador do Rota Clara.</p><form id="cloudLoginForm"><label>Usuário<input id="cloudUsername" type="text" autocomplete="username" required></label><label>Senha<input id="cloudPassword" type="password" autocomplete="current-password" required></label><button class="btn primary" id="cloudLoginButton" type="submit">Entrar</button><button class="link-btn" id="cloudForgot" type="button">Esqueci minha senha</button></form><p id="cloudGateMessageSignedOut" class="cloud-gate-message" role="status"></p></div><div id="cloudPasswordRecovery" class="hidden"><h1>Crie uma nova senha</h1><p>Escolha uma senha nova para acessar o espaço compartilhado.</p><form id="cloudRecoveryForm"><label>Nova senha<input id="cloudNewPassword" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn primary" type="submit">Salvar nova senha</button></form><p id="cloudRecoveryMessage" class="cloud-gate-message" role="status"></p></div></div></section><div class="shell" style="display:none">
 <header class="topbar"><div class="brand"><div class="mark">↗</div><div>Rota Clara<small>Planejamento de campo</small></div></div><div class="cloud-badge"><span id="cloudSyncText">Compartilhado</span><button type="button" class="btn" id="cloudSignOut">Sair</button></div><div class="top-actions"><button class="btn" id="demoBtn">Carregar demonstração</button><button class="btn" id="templateBtn">Baixar modelo</button><button class="btn primary" id="exportBtn">Exportar plano ↗</button></div></header>
