@@ -79,7 +79,7 @@ create table if not exists public.rota_clara_routes (
 alter table public.rota_clara_routes enable row level security;
 revoke all on table public.rota_clara_routes from anon;
 revoke all on table public.rota_clara_routes from authenticated;
-grant select, insert, update on table public.rota_clara_routes to authenticated;
+grant select, insert, update, delete on table public.rota_clara_routes to authenticated;
 
 drop policy if exists "Rota Clara members can read routes" on public.rota_clara_routes;
 create policy "Rota Clara members can read routes" on public.rota_clara_routes
@@ -90,6 +90,9 @@ create policy "Rota Clara members can create routes" on public.rota_clara_routes
 drop policy if exists "Rota Clara members can update routes" on public.rota_clara_routes;
 create policy "Rota Clara members can update routes" on public.rota_clara_routes
   for update to authenticated using (public.rota_clara_is_member()) with check (public.rota_clara_is_member());
+drop policy if exists "Rota Clara members can delete routes" on public.rota_clara_routes;
+create policy "Rota Clara members can delete routes" on public.rota_clara_routes
+  for delete to authenticated using (public.rota_clara_is_member());
 
 do $$
 begin
@@ -97,3 +100,4 @@ begin
     alter publication supabase_realtime add table public.rota_clara_routes;
   end if;
 end $$;
+
